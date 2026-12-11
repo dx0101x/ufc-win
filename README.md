@@ -55,7 +55,7 @@ every core font was built and verified.
 
 ## Requirements
 
-Windows 10 (10240+) or 11 · x64 or ARM64 · Administrator · static `.ttf` fonts
+Windows 10 (10240+) or 11 · x64 · Administrator · static `.ttf` fonts
 (no `.otf`, `.ttc` or variable fonts)
 
 ## Recovery
@@ -73,8 +73,7 @@ windres ufc.rc -O coff -o ufc_res.o
 gcc -std=gnu99 -O2 -s -static -mwindows ttf.c ufc.c ufc_res.o -lcomctl32 -lcomdlg32 -lshell32 -ladvapi32 -lgdi32 -luser32 -o ..\bin\UFC-x86_64.exe
 ```
 
-Or run `src\build-mingw.bat`. For ARM64 run `src\build-arm64.bat` (llvm-mingw or zig).
-Use `-std=gnu99`; the `windres` step embeds the admin and DPI manifest.
+Or run `build\x86_64.bat`.
 
 ## Notes
 
