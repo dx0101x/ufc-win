@@ -1,8 +1,7 @@
 /*
  * Universal Font Changer - lightweight portable Win32 system-font changer.
  *
- * Clean-room C re-implementation of the approach used by
- * https://github.com/karnyadavdev/FontWizard (MIT):
+ * Clean-room C implementation of the system-font replacement approach:
  *
  *   1. Re-label the user's static .ttf with the identity of the Windows
  *      system font it replaces (segoeui.ttf, segoeuib.ttf, ...), see ttf.c.
@@ -16,11 +15,11 @@
  * Restore re-schedules the pristine originals the same way.
  *
  * Portable: no installer, no CRT-heavy dependencies. State, backups and the
- * log live in "UniversalFontChanger_data" next to the .exe.
+ * log live in "UFC_data" next to the .exe.
  *
- * Command line (silent, writes UniversalFontChanger_data\log.txt, exit code 0 = ok):
- *     UniversalFontChanger.exe /apply "C:\fonts\MyFont-Regular.ttf" [/mono "C:\fonts\MyMono.ttf"]
- *     UniversalFontChanger.exe /restore
+ * Command line (silent, writes UFC_data\log.txt, exit code 0 = ok):
+ *     UFC.exe /apply "C:\fonts\MyFont-Regular.ttf" [/mono "C:\fonts\MyMono.ttf"]
+ *     UFC.exe /restore
  */
 #ifndef UNICODE
 #define UNICODE
@@ -479,19 +478,6 @@ static int find_original(const wchar_t *name, wchar_t *out)
     join(mine, g_backupDir, name);
     if (file_exists(mine) && is_authentic(name, mine)) { StringCchCopyW(out, MAX_PATH, mine); return 1; }
 
-    wchar_t pd[MAX_PATH], other[MAX_PATH];     /* backups made by the Python Font Wizard */
-    DWORD n = GetEnvironmentVariableW(L"ProgramData", pd, MAX_PATH);
-    if (n && n < MAX_PATH) {
-        wchar_t sub[MAX_PATH];
-        join(sub, pd, L"Font Wizard\\backup");
-        join(other, sub, name);
-        if (file_exists(other) && is_authentic(name, other)) {
-            ensure_dir(g_dataDir); ensure_dir(g_backupDir);
-            if (CopyFileW(other, mine, FALSE)) StringCchCopyW(out, MAX_PATH, mine);
-            else StringCchCopyW(out, MAX_PATH, other);
-            return 1;
-        }
-    }
     wchar_t sxs[MAX_PATH];
     if (sxs_find(name, sxs)) {
         ensure_dir(g_dataDir); ensure_dir(g_backupDir);
@@ -1398,7 +1384,7 @@ static void init_paths(void)
 {
     GetModuleFileNameW(NULL, g_exeDir, MAX_PATH);
     wchar_t *s = wcsrchr(g_exeDir, L'\\'); if (s) *s = 0;
-    join(g_dataDir, g_exeDir, L"UniversalFontChanger_data");
+    join(g_dataDir, g_exeDir, L"UFC_data");
     join(g_backupDir, g_dataDir, L"backup");
     GetWindowsDirectoryW(g_winDir, MAX_PATH);
     GetSystemDirectoryW(g_sysDir, MAX_PATH);
@@ -1443,7 +1429,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show)
     WNDCLASSEXW wc; memset(&wc, 0, sizeof wc);
     wc.cbSize = sizeof wc; wc.lpfnWndProc = wndproc; wc.hInstance = inst;
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW); wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
-    wc.lpszClassName = L"UniversalFontChangerWnd";
+    wc.lpszClassName = L"UFCWnd";
     wc.hIcon = LoadIconW(NULL, IDI_APPLICATION);
     RegisterClassExW(&wc);
 

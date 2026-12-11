@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="UniversalFontChanger" version="1.0.0.0" processorArchitecture="*"/>
+  <assemblyIdentity type="win32" name="UFC" version="1.0.0.0" processorArchitecture="*"/>
   <description>Universal Font Changer - portable system font changer</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
